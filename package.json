@@ -3,10 +3,12 @@
   "version": "0.0.0",
   "scripts": {
     "ng": "ng",
-    "start": "ng serve",
+    "start": "ng serve --proxy-config proxy.conf.json",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test"
+    "test": "ng test",
+    "start:api": "node --env-file-if-exists=.env server/index.mjs",
+    "test:api": "node --test server/index.test.mjs"
   },
   "prettier": {
     "printWidth": 100,
