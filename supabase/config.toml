@@ -1,0 +1,5 @@
+﻿project_id = "music-match"
+
+# Catalog search is public; Google login will protect profile data separately.
+[functions.spotify-search]
+verify_jwt = false

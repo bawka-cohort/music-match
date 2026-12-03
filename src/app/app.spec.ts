@@ -1,8 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import { App } from './app';
 import { vi } from 'vitest';
+import { publicConfig } from '../environments/public-config';
 describe('App', () => {
-  beforeEach(async () => { localStorage.clear(); await TestBed.configureTestingModule({ imports: [App] }).compileComponents(); });
+  beforeEach(async () => { localStorage.clear();
+    publicConfig.supabaseUrl = 'https://test.supabase.co'; await TestBed.configureTestingModule({ imports: [App] }).compileComponents(); });
   afterEach(() => vi.unstubAllGlobals());
   it('caps the list at nine unique songs, removes songs, and restores it after refresh', () => {
     const app = TestBed.createComponent(App).componentInstance;
@@ -101,13 +103,13 @@ describe('App', () => {
     await fixture.whenStable();
     expect(fixture.nativeElement.querySelector('[role=alert]').textContent).toContain('Spotify is not configured.');
   });
-  it('explains how to recover when the dev server returns HTML instead of API JSON', async () => {
+  it('explains how to recover when the function returns HTML instead of API JSON', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('<!doctype html><html></html>', { headers: { 'Content-Type': 'text/html' } })));
     const fixture = TestBed.createComponent(App);
     fixture.componentInstance.query = 'test';
     await fixture.componentInstance.search();
     await fixture.whenStable();
-    expect(fixture.nativeElement.querySelector('[role=alert]').textContent).toContain('restart the Angular dev server');
+    expect(fixture.nativeElement.querySelector('[role=alert]').textContent).toContain('spotify-search Edge Function');
     expect(fixture.componentInstance.results()).toBeNull();
     expect(fixture.componentInstance.loading()).toBe(false);
   });

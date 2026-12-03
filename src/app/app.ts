@@ -1,5 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { publicConfig } from '../environments/public-config';
 
 interface Item {
   id: string;
@@ -147,14 +148,21 @@ export class App {
     this.results.set(null);
     this.searchedQuery.set(query);
     try {
-      const response = await fetch(`/api/search?q=${encodeURIComponent(query)}`, { signal: request.signal });
+      if (!publicConfig.supabaseUrl) {
+        throw new Error('Add SUPABASE_URL to .env and restart npm start to enable Spotify search.');
+      }
+
+      const endpoint = `${publicConfig.supabaseUrl}/functions/v1/spotify-search`;
+      const response = await fetch(`${endpoint}?q=${encodeURIComponent(query)}`, {
+        signal: request.signal
+      });
       const body = await response.text();
       let data;
       try {
         data = JSON.parse(body);
       }
       catch {
-        throw new Error('The search API is unavailable. Start the API with npm run start:api and restart the Angular dev server to load its proxy configuration.');
+        throw new Error('Spotify search returned an invalid response. Check that the spotify-search Edge Function is deployed in Supabase.');
       }
       if (!response.ok)
         throw new Error(data.error || 'Search is unavailable. Please try again.');
@@ -165,8 +173,11 @@ export class App {
         this.results.set(data);
     }
     catch (error) {
-      if (!request.signal.aborted)
-        this.error.set(error instanceof Error ? error.message : 'Could not connect. Please try again.');
+      if (!request.signal.aborted) {
+        this.error.set(error instanceof TypeError
+          ? 'Could not connect to Spotify search. Check your connection, deploy the Supabase function, and check its APP_ORIGINS setting.'
+          : error instanceof Error ? error.message : 'Could not connect. Please try again.');
+      }
     }
     finally {
       if (this.request === request)

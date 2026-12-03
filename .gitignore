@@ -45,3 +45,6 @@ Thumbs.db
 .env
 .env.*
 !.env.example
+/src/environments/public-config.ts
+/supabase/.temp/
+/supabase/.branches/
